@@ -45,7 +45,7 @@ class _TradeVoucherScreenState extends State<TradeVoucherScreen> {
 
   List<RowMap> _masterParties = [];
   List<RowMap> _masterItems = [];
-  final List> _addedRows = [];
+  final List _addedRows = [];
   final List<TextEditingController> _qtyControllers = [];
   final List<TextEditingController> _rateControllers = [];
 
