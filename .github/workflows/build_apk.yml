@@ -51,7 +51,16 @@ jobs:
             mkdir -p "$APP_DIR/lib"
             cp -r lib/* "$APP_DIR/lib/"
           fi
-          ls -la "$APP_DIR/lib" || true
+
+      - name: Ensure Android platform exists
+        shell: bash
+        run: |
+          APP_DIR="${{ steps.locate.outputs.app_dir }}"
+          cd "$APP_DIR"
+          if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
+            flutter create --platforms=android --org com.atsbillz.app --project-name ats_billz .
+          fi
+          ls -la android/app/
 
       - name: Get dependencies & analyze
         shell: bash
