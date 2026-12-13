@@ -90,7 +90,7 @@ class CloudServerService {
     await AppDatabase.instance.enqueueSync(entityType, entityId, action, payload);
   }
 
-  Future> postJson(String url, Map<String, dynamic> body) async {
+  Future<dynamic> postJson(String url, Map<String, dynamic> body) async {
     final res = await http
         .post(
           Uri.parse(url),
