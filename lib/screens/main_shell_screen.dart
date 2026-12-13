@@ -230,8 +230,8 @@ class _MainShellState extends State<MainShell> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Summary ($_fyYear)',
-                              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: kNavyHeader)),
+                          Text('Summary ($_fyYear)',
+                              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: kNavyHeader)),
                           const SizedBox(height: 8),
                           Text('Sales: ₹${salesTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12.5)),
                           Text('Purchase: ₹${purchaseTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12.5)),
