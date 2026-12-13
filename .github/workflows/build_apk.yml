@@ -1,0 +1,76 @@
+name: Build ATS Billz Flutter APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Locate Flutter project & verify pubspec.yaml
+        id: locate
+        shell: bash
+        run: |
+          if [ -f "pubspec.yaml" ]; then
+            APP_DIR="."
+          elif [ -f "ats_build_ws/pubspec.yaml" ]; then
+            APP_DIR="ats_build_ws"
+          else
+            FOUND_PUBSPEC=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1 || true)
+            if [ -n "$FOUND_PUBSPEC" ]; then
+              APP_DIR="$(dirname "$FOUND_PUBSPEC")"
+            else
+              echo "ERROR: pubspec.yaml not found in repository."
+              exit 1
+            fi
+          fi
+          echo "Using Flutter project directory: $APP_DIR"
+          echo "app_dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Sync lib files if root lib exists
+        shell: bash
+        run: |
+          APP_DIR="${{ steps.locate.outputs.app_dir }}"
+          if [ "$APP_DIR" != "." ] && [ -d "lib" ]; then
+            mkdir -p "$APP_DIR/lib"
+            cp -r lib/* "$APP_DIR/lib/"
+          fi
+          ls -la "$APP_DIR/lib" || true
+
+      - name: Get dependencies & analyze
+        shell: bash
+        run: |
+          APP_DIR="${{ steps.locate.outputs.app_dir }}"
+          cd "$APP_DIR"
+          flutter pub get
+          flutter analyze --no-fatal-infos || true
+
+      - name: Build Release APK
+        shell: bash
+        run: |
+          APP_DIR="${{ steps.locate.outputs.app_dir }}"
+          cd "$APP_DIR"
+          flutter build apk --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ats-billz-release-apk
+          path: ${{ steps.locate.outputs.app_dir }}/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
